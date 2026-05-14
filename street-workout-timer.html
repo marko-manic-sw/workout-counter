@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Street Workout Timer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0a0a0a;
+      --surface:#141414;
+      --surface2:#1e1e1e;
+      --accent:#e8ff00;
+      --accent2:#ff4d00;
+      --text:#f0f0f0;
+      --muted:#555;
+      --border:#2a2a2a;
+    }
+    html,body{
+      background:var(--bg);
+      color:var(--text);
+      font-family:'DM Mono',monospace;
+      min-height:100vh;
+    }
+    .app{
+      max-width:520px;
+      margin:0 auto;
+      padding:2rem 1.25rem 4rem;
+    }
+    .logo{
+      font-family:'Bebas Neue',sans-serif;
+      font-size:13px;
+      letter-spacing:5px;
+      color:var(--muted);
+      text-align:center;
+      margin-bottom:2rem;
+    }
+    .logo span{color:var(--accent)}
+
+    /* Section cards */
+    .section{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:1rem 1.1rem;
+      margin-bottom:.75rem;
+    }
+    .section-title{
+      font-size:9px;
+      letter-spacing:3px;
+      color:var(--muted);
+      margin-bottom:.75rem;
+      text-transform:uppercase;
+    }
+
+    /* Exercise pills */
+    .ex-row{display:flex;gap:6px;flex-wrap:wrap}
+    .ex-pill{
+      height:34px;
+      padding:0 16px;
+      border-radius:20px;
+      border:1px solid #3a3a3a;
+      background:var(--surface2);
+      color:#999;
+      font-family:'DM Mono',monospace;
+      font-size:11px;
+      letter-spacing:1px;
+      cursor:pointer;
+      transition:.15s;
+      white-space:nowrap;
+    }
+    .ex-pill:hover{border-color:#666;color:var(--text)}
+    .ex-pill.active{
+      border-color:var(--accent);
+      color:var(--accent);
+      background:rgba(232,255,0,0.08);
+    }
+
+    /* Color chips */
+    .color-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .color-lbl{font-size:10px;letter-spacing:2px;color:var(--muted);flex-shrink:0}
+    .color-opts{display:flex;gap:6px}
+    .color-chip{
+      width:30px;height:30px;
+      border-radius:6px;
+      cursor:pointer;
+      border:2px solid transparent;
+      transition:.15s;
+      display:flex;align-items:center;justify-content:center;
+      font-size:10px;font-weight:700;
+    }
+    .color-chip.white-chip{background:#fff;color:#000;border-color:#444}
+    .color-chip.black-chip{background:#111;color:#ccc;border-color:#444}
+    .color-chip.sel{border-color:var(--accent)!important;transform:scale(1.12)}
+
+    /* Mode buttons */
+    .mode-row{display:flex;gap:6px;margin-bottom:.6rem}
+    .mode-btn{
+      flex:1;height:36px;
+      border-radius:8px;
+      border:1px solid #3a3a3a;
+      background:var(--surface2);
+      color:#999;
+      font-family:'DM Mono',monospace;
+      font-size:11px;letter-spacing:1px;
+      cursor:pointer;transition:.15s;
+    }
+    .mode-btn:hover{border-color:#666;color:var(--text)}
+    .mode-btn.active{
+      border-color:var(--accent);
+      color:var(--accent);
+      background:rgba(232,255,0,0.06);
+    }
+
+    /* Countdown inputs */
+    .cd-inputs{
+      display:flex;align-items:center;
+      gap:6px;font-size:13px;
+      color:var(--muted);margin-top:.5rem;
+    }
+    .cd-inputs input{
+      width:50px;text-align:center;
+      background:var(--surface2);
+      border:1px solid var(--border);
+      color:var(--text);
+      border-radius:6px;padding:5px;
+      font-family:'DM Mono',monospace;font-size:14px;
+    }
+    .cd-colon{font-size:20px;font-family:'Bebas Neue',sans-serif;color:var(--muted)}
+
+    /* Clock ring */
+    .clock-ring{
+      display:flex;justify-content:center;
+      margin-bottom:.75rem;
+    }
+    .clock-svg{width:260px;height:260px}
+    .ring-bg{fill:none;stroke:var(--surface2);stroke-width:8}
+    .ring-fill{
+      fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;
+      transition:stroke-dashoffset 0.08s linear;
+      transform:rotate(-90deg);transform-origin:50% 50%;
+    }
+    #clockDisplay{
+      font-family:'Bebas Neue',sans-serif;
+      font-size:70px;letter-spacing:2px;
+      dominant-baseline:central;text-anchor:middle;
+      transition:fill .25s;
+    }
+    #clockMs{
+      font-family:'DM Mono',monospace;font-size:13px;
+      text-anchor:middle;transition:fill .25s;
+    }
+    #exLabel{
+      font-family:'Bebas Neue',sans-serif;
+      font-size:14px;letter-spacing:4px;
+      text-anchor:middle;fill:#555;
+    }
+
+    /* Rep counter */
+    .reps-board{
+      display:flex;align-items:center;
+      gap:10px;margin-bottom:.75rem;
+    }
+    .rep-btn{
+      width:54px;height:54px;border-radius:50%;
+      border:1px solid #3a3a3a;
+      background:var(--surface2);
+      color:#f0f0f0;
+      cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      font-size:26px;transition:.15s;flex-shrink:0;
+      font-family:'DM Mono',monospace;
+    }
+    .rep-btn:hover{background:#252525;border-color:#666}
+    .rep-btn:active{transform:scale(0.9)}
+    .rep-plus{
+      background:rgba(232,255,0,0.1);
+      border-color:var(--accent)!important;
+      color:var(--accent);
+    }
+    .rep-main{flex:1;text-align:center}
+    #repCount{
+      font-family:'Bebas Neue',sans-serif;
+      font-size:68px;line-height:1;letter-spacing:2px;
+      transition:color .25s;
+    }
+    .rep-label{font-size:9px;letter-spacing:3px;color:var(--muted)}
+    .rep-setinfo{font-size:11px;color:var(--muted);margin-top:3px}
+    .rep-setinfo span{color:var(--text)}
+
+    /* Sets grid */
+    .sets-grid{
+      display:grid;grid-template-columns:repeat(4,1fr);
+      gap:6px;margin-bottom:.75rem;
+    }
+    .set-card{
+      background:var(--surface);
+      border:1px solid #3a3a3a;
+      border-radius:8px;
+      padding:.55rem .4rem;text-align:center;
+    }
+    .set-card.active{
+      border-color:var(--accent);
+      background:rgba(232,255,0,0.04);
+    }
+    .set-card.done{border-color:#222;opacity:.6}
+    .set-val{
+      font-family:'Bebas Neue',sans-serif;
+      font-size:22px;color:#777;
+    }
+    .set-card.active .set-val{color:var(--accent)}
+    .set-lbl{font-size:8px;letter-spacing:2px;color:var(--muted)}
+
+    /* Control buttons */
+    .controls{
+      display:grid;grid-template-columns:1fr 1fr;
+      gap:7px;margin-bottom:.75rem;
+    }
+    .btn{
+      height:52px;border-radius:10px;border:none;
+      cursor:pointer;
+      font-family:'Bebas Neue',sans-serif;
+      font-size:19px;letter-spacing:2px;
+      transition:.15s;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .btn:active{transform:scale(0.97)}
+    .btn-start{
+      background:var(--accent);color:#000;
+      grid-column:1/-1;
+    }
+    .btn-start:hover{background:#d4e800}
+    .btn-start.running{background:var(--accent2);color:#fff}
+    .btn-start.running:hover{background:#e84400}
+    .btn-secondary{
+      background:var(--surface2);
+      border:1px solid #3a3a3a;
+      color:#ccc;
+    }
+    .btn-secondary:hover{background:#252525;border-color:#666;color:#fff}
+    .btn-dim{
+      background:var(--surface2);
+      border:1px solid #3a3a3a;
+      color:#888;
+      font-size:12px;
+      font-family:'DM Mono',monospace;letter-spacing:1px;
+    }
+    .btn-dim:hover{border-color:var(--accent2);color:var(--accent2)}
+
+    /* History */
+    .history-title{
+      font-size:9px;letter-spacing:3px;
+      color:var(--muted);margin-bottom:.6rem;
+    }
+    .history-row{
+      display:flex;justify-content:space-between;
+      align-items:center;
+      padding:.35rem 0;
+      border-bottom:1px solid var(--border);
+      font-size:11px;color:var(--muted);
+    }
+    .history-row:last-child{border-bottom:none}
+    .h-ex{color:var(--text);font-size:10px;letter-spacing:1px}
+    .h-reps{
+      font-family:'Bebas Neue',sans-serif;
+      font-size:18px;color:var(--accent);letter-spacing:1px;
+    }
+    .history-empty{
+      font-size:11px;color:var(--muted);
+      text-align:center;padding:.4rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="logo">STREET<span>WORKOUT</span>TIMER</div>
+
+  <!-- Exercise -->
+  <div class="section">
+    <div class="section-title">Exercise</div>
+    <div class="ex-row">
+      <button class="ex-pill active" onclick="setEx('PULLUPS',this)">Pullups</button>
+      <button class="ex-pill" onclick="setEx('DIPS',this)">Dips</button>
+      <button class="ex-pill" onclick="setEx('SQUATS',this)">Squats</button>
+      <button class="ex-pill" onclick="setEx('PUSHUPS',this)">Pushups</button>
+      <button class="ex-pill" onclick="setEx('',this)">—</button>
+    </div>
+  </div>
+
+  <!-- Display Color -->
+  <div class="section">
+    <div class="section-title">Display Color</div>
+    <div class="color-row">
+      <span class="color-lbl">TIMER</span>
+      <div class="color-opts">
+        <div class="color-chip white-chip sel" id="tc-white" onclick="setTimerColor('white')" title="White">W</div>
+        <div class="color-chip black-chip" id="tc-black" onclick="setTimerColor('black')" title="Black">B</div>
+      </div>
+      <span class="color-lbl" style="margin-left:14px">REPS</span>
+      <div class="color-opts">
+        <div class="color-chip white-chip sel" id="rc-white" onclick="setRepColor('white')" title="White">W</div>
+        <div class="color-chip black-chip" id="rc-black" onclick="setRepColor('black')" title="Black">B</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timer Mode -->
+  <div class="section">
+    <div class="section-title">Timer Mode</div>
+    <div class="mode-row">
+      <button class="mode-btn active" id="modeUp" onclick="setMode('up')">Count Up ↑</button>
+      <button class="mode-btn" id="modeDown" onclick="setMode('down')">Countdown ↓</button>
+    </div>
+    <div class="cd-inputs" id="cdInputs" style="display:none">
+      <span>Duration:</span>
+      <input type="number" id="cdMin" min="0" max="99" value="1">
+      <span class="cd-colon">:</span>
+      <input type="number" id="cdSec" min="0" max="59" value="30">
+      <span style="font-size:10px;color:var(--muted)">MM : SS</span>
+    </div>
+  </div>
+
+  <!-- Clock -->
+  <div class="clock-ring">
+    <svg class="clock-svg" viewBox="0 0 260 260">
+      <circle class="ring-bg" cx="130" cy="130" r="114"/>
+      <circle class="ring-fill" id="ringFill" cx="130" cy="130" r="114" stroke-dasharray="716.3" stroke-dashoffset="0"/>
+      <text id="exLabel" x="130" y="82">PULLUPS</text>
+      <text id="clockDisplay" x="130" y="132" fill="#f0f0f0">00:00</text>
+      <text id="clockMs" x="130" y="162" fill="#555">.00</text>
+    </svg>
+  </div>
+
+  <!-- Rep Counter -->
+  <div class="reps-board">
+    <button class="rep-btn" onclick="changeReps(-1)" aria-label="Remove rep">−</button>
+    <div class="rep-main">
+      <div id="repCount" style="color:#f0f0f0">0</div>
+      <div class="rep-label">reps</div>
+      <div class="rep-setinfo">set <span id="curSetDisp">1</span> / <span id="totSetDisp">3</span></div>
+    </div>
+    <button class="rep-btn rep-plus" onclick="changeReps(1)" aria-label="Add rep">+</button>
+  </div>
+
+  <!-- Sets -->
+  <div class="sets-grid" id="setsGrid"></div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="btn btn-start" id="startBtn" onclick="toggleTimer()">▶ START</button>
+    <button class="btn btn-secondary" onclick="nextSet()">NEXT SET →</button>
+    <button class="btn btn-secondary" onclick="resetTimer()">RESET TIMER</button>
+    <button class="btn btn-dim" onclick="resetAll()">RESET ALL</button>
+  </div>
+
+  <!-- History -->
+  <div class="section">
+    <div class="history-title">SET HISTORY</div>
+    <div id="historyList"><div class="history-empty">No sets logged yet</div></div>
+  </div>
+</div>
+
+<script>
+  const CIRC = 716.3;
+  let running = false, ms = 0, iv = null, mode = 'up';
+  let curSet = 1, totalSets = 3, reps = 0, history = [];
+  let exercise = 'PULLUPS';
+
+  function pad(n) { return String(Math.floor(Math.abs(n))).padStart(2, '0'); }
+
+  function getCdMs() {
+    const m = parseInt(document.getElementById('cdMin').value) || 0;
+    const s = parseInt(document.getElementById('cdSec').value) || 0;
+    return (m * 60 + s) * 1000;
+  }
+
+  function updateDisplay() {
+    let dispMs = ms, pct = 0;
+    if (mode === 'down') {
+      const cdMs = getCdMs();
+      const rem = Math.max(0, cdMs - ms);
+      dispMs = rem;
+      pct = cdMs > 0 ? (cdMs - rem) / cdMs : 0;
+      if (rem === 0 && running) {
+        clearInterval(iv); running = false;
+        document.getElementById('startBtn').textContent = '▶ START';
+        document.getElementById('startBtn').className = 'btn btn-start';
+      }
+    } else {
+      pct = 1 - Math.min(ms / 120000, 1);
+    }
+    const m = Math.floor(dispMs / 60000);
+    const s = Math.floor((dispMs % 60000) / 1000);
+    const cs = Math.floor((dispMs % 1000) / 10);
+    document.getElementById('clockDisplay').textContent = pad(m) + ':' + pad(s);
+    document.getElementById('clockMs').textContent = '.' + pad(cs);
+    document.getElementById('ringFill').style.strokeDashoffset = (CIRC * pct).toFixed(2);
+  }
+
+  function toggleTimer() {
+    if (running) {
+      clearInterval(iv); running = false;
+      document.getElementById('startBtn').textContent = '▶ START';
+      document.getElementById('startBtn').className = 'btn btn-start';
+    } else {
+      const t0 = Date.now() - ms;
+      iv = setInterval(() => { ms = Date.now() - t0; updateDisplay(); }, 33);
+      running = true;
+      document.getElementById('startBtn').textContent = '⏸ PAUSE';
+      document.getElementById('startBtn').className = 'btn btn-start running';
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(iv); running = false; ms = 0;
+    document.getElementById('startBtn').textContent = '▶ START';
+    document.getElementById('startBtn').className = 'btn btn-start';
+    updateDisplay();
+  }
+
+  function changeReps(d) {
+    reps = Math.max(0, reps + d);
+    document.getElementById('repCount').textContent = reps;
+    renderSets();
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('modeUp').className = 'mode-btn' + (m === 'up' ? ' active' : '');
+    document.getElementById('modeDown').className = 'mode-btn' + (m === 'down' ? ' active' : '');
+    document.getElementById('cdInputs').style.display = m === 'down' ? 'flex' : 'none';
+    resetTimer();
+  }
+
+  function setEx(name, el) {
+    exercise = name;
+    document.querySelectorAll('.ex-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('exLabel').textContent = name;
+  }
+
+  function setTimerColor(c) {
+    document.getElementById('tc-white').className = 'color-chip white-chip' + (c === 'white' ? ' sel' : '');
+    document.getElementById('tc-black').className = 'color-chip black-chip' + (c === 'black' ? ' sel' : '');
+    document.getElementById('clockDisplay').setAttribute('fill', c === 'white' ? '#f0f0f0' : '#111111');
+    document.getElementById('clockMs').setAttribute('fill', c === 'white' ? '#555' : '#999');
+  }
+
+  function setRepColor(c) {
+    document.getElementById('rc-white').className = 'color-chip white-chip' + (c === 'white' ? ' sel' : '');
+    document.getElementById('rc-black').className = 'color-chip black-chip' + (c === 'black' ? ' sel' : '');
+    document.getElementById('repCount').style.color = c === 'white' ? '#f0f0f0' : '#111111';
+  }
+
+  function renderSets() {
+    const g = document.getElementById('setsGrid');
+    g.innerHTML = '';
+    for (let i = 1; i <= totalSets; i++) {
+      const h = history.find(x => x.set === i);
+      const isActive = i === curSet;
+      const isDone = !!h;
+      const val = h ? h.reps : (isActive ? reps : '—');
+      g.innerHTML += `<div class="set-card${isActive ? ' active' : ''}${isDone ? ' done' : ''}">
+        <div class="set-val">${val}</div>
+        <div class="set-lbl">SET ${i}${h ? ' ✓' : isActive ? ' ←' : ''}</div>
+      </div>`;
+    }
+    document.getElementById('curSetDisp').textContent = curSet;
+    document.getElementById('totSetDisp').textContent = totalSets;
+    document.getElementById('repCount').textContent = reps;
+  }
+
+  function renderHistory() {
+    const el = document.getElementById('historyList');
+    if (!history.length) {
+      el.innerHTML = '<div class="history-empty">No sets logged yet</div>';
+      return;
+    }
+    el.innerHTML = history.map(h =>
+      `<div class="history-row">
+        <span class="h-ex">${h.ex || '—'}</span>
+        <span class="h-reps">${h.reps} reps</span>
+        <span>${h.time}</span>
+      </div>`
+    ).join('');
+  }
+
+  function fmtTime(ms) {
+    const m = Math.floor(ms / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    return pad(m) + ':' + pad(s);
+  }
+
+  function nextSet() {
+    history.push({ set: curSet, reps, time: fmtTime(ms), ex: exercise });
+    if (curSet < totalSets) {
+      curSet++; reps = 0; resetTimer();
+    } else {
+      clearInterval(iv); running = false;
+      document.getElementById('startBtn').textContent = '▶ START';
+      document.getElementById('startBtn').className = 'btn btn-start';
+    }
+    renderSets(); renderHistory();
+  }
+
+  function resetAll() {
+    resetTimer(); reps = 0; curSet = 1; history = [];
+    renderSets(); renderHistory();
+  }
+
+  renderSets();
+  renderHistory();
+  updateDisplay();
+</script>
+</body>
+</html>
